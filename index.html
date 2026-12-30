@@ -199,7 +199,28 @@ button.sm{padding:6px 10px;font-size:13px;flex:0 0 auto}
 button.danger{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
 
 
+
+/* Hero v2: all icons in an even grid */
+.hero{background:radial-gradient(120% 90% at 100% 0%,#2450d8 0%,#17255c 45%,#111827 100%);padding:22px 18px 18px}
+.hero .hero-logos{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px;margin-top:18px}
+.hero .hero-logos button{width:100%!important;height:auto!important;min-width:0!important;aspect-ratio:1;padding:13%;border-radius:28%;box-shadow:0 6px 14px rgba(0,8,30,.4);animation:wave 4s ease-in-out infinite}
+.hero .hero-logos button:nth-child(3n+2){animation-delay:-1.3s}
+.hero .hero-logos button:nth-child(3n){animation-delay:-2.6s}
+.hero .hero-logos button:active{transform:scale(.9);animation:none}
+.hero .hero-logos button:focus-visible{outline:3px solid #93b4ff;outline-offset:2px}
+@media(min-width:640px){.hero .hero-logos{grid-template-columns:repeat(13,minmax(0,1fr))}}
+@keyframes wave{50%{translate:0 -4px}}
+@media(prefers-reduced-motion:reduce){.hero .hero-logos button{animation:none}}
+.inq .plan-list .price,.inq .add-btn,.inq .pay{display:none}
+.inq-box{display:grid;gap:8px;margin-top:14px}
+.inq-box p{margin:0;font-size:14px;color:var(--mute);line-height:1.7}
+.inq-box button{width:100%;padding:13px;display:flex;align-items:center;justify-content:center;gap:10px;color:#fff;border:0}
+.inq-box button[data-inq="tg"]{background:#1c7fbd}
+.inq-box button[data-inq="vb"]{background:#6b5bd2}
+.sum{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;line-height:2}
+.sum div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line)}
 </style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/fontawesome.min.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/brands.min.css">
 </head>
 
 <body>
@@ -374,6 +395,47 @@ button.danger{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
       tg.close(); if (DEMO) await load();
     });
 
+        // ===== Admin ဆက်သွယ်ရန် (ဒီနှစ်ခုမှာ ဖြည့်ပါ) =====
+    const ADMIN_TG = 'livecodemyanmar';
+    const ADMIN_VIBER = '959978477891';
+    const INQ = !!(ADMIN_TG || ADMIN_VIBER);
+    function inquiryView(m, name) {
+      const box = document.createElement('div');
+      box.className = 'inq-box';
+      const icons = {tg: '<i class="fa-brands fa-telegram fa-lg" aria-hidden="true"></i>', vb: '<i class="fa-brands fa-viber fa-lg" aria-hidden="true"></i>'};
+      const btn = (k, label) => `<button data-inq="${k}">${icons[k]}<span>${label}</span></button>`;
+      box.innerHTML = `<p>${T('ဈေးနှုန်းက နာရီပိုင်းအတွင်း ပြောင်းနိုင်လို့ အတိအကျကို Admin ထံ မေးပါ။', 'Prices can change within hours. Ask our admin for the current price.')}</p>`
+        + (ADMIN_TG ? btn('tg', T('Telegram မှာ စုံစမ်းမယ်', 'Ask on Telegram')) : '')
+        + (ADMIN_VIBER ? btn('vb', T('Viber မှာ စုံစမ်းမယ်', 'Ask on Viber')) : '');
+      box.dataset.name = name;
+      const sum = (D.summaries || {})[name] || [];
+      if (sum.length) {
+        const d = document.createElement('div');
+        d.className = 'sum';
+        const h = document.createElement('b');
+        h.textContent = T('ခန့်မှန်းဈေး (၁ လ)', 'Estimated monthly price');
+        d.appendChild(h);
+        sum.forEach(x => {
+          const r = document.createElement('div'), a = document.createElement('span'), b = document.createElement('span');
+          a.textContent = x.plan; b.textContent = `≈ ${Number(x.price).toLocaleString()} Ks`;
+          r.append(a, b); d.appendChild(r);
+        });
+        box.prepend(d);
+      }
+      if (!m.querySelector('.plan-list .row')) m.querySelector('h2')?.remove();
+      m.appendChild(box);
+    }
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-inq]'); if (!b) return;
+      const name = b.parentElement.dataset.name;
+      const text = encodeURIComponent(T(`${name} Package Plan လေး သိချင်ပါတယ်။`, `I'd like to know the ${name} package plans.`));
+      const isTg = b.dataset.inq === 'tg';
+      const url = isTg ? `https://t.me/${ADMIN_TG}?text=${text}` : `https://viber.me/${ADMIN_VIBER}?draft=${text}`;
+      const app = window.Telegram && Telegram.WebApp;
+      if (app && app.initData) isTg ? app.openTelegramLink(url) : app.openLink(url);
+      else window.open(url, '_blank');
+    });
+
     function render() {
       Object.keys(cart).forEach(k=>{ if(!cart[k]) delete cart[k]; else if(cart[k]>1) cart[k]=1; });
       if (D && !D.isAdmin && tab !== 'shop') tab = 'shop';
@@ -402,6 +464,7 @@ button.danger{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
           <h2 style="margin-top:4px">${T('Package Plan ရွေးပါ','Choose a package plan')}</h2>
           <div class="plan-list">${g.map(p=>{const q=cart[p.id]||0;return `<div class="row" style="margin:0"><div><b>${esc(p.desc||p.name)}</b></div><span class="price">${fmt(p.price)} Ks</span>${q?`<button class="alt add-btn" data-removecart="${p.id}">✓ ${T('ခြင်းထဲရှိ · ဖယ်ရန်','In cart · Remove')}</button>`:`<button class="add-btn" data-add="${p.id}">${T('ထည့်မယ်','Add')}</button>`}</div>`}).join('') || `<p class="empty">${T('Plan မရှိသေးပါ။','No plans yet.')}</p>`}</div>
           <p class="pay">${T('KBZPay, WavePay စတဲ့ နည်းလမ်းများနဲ့ ငွေပေးချေနိုင်ပါတယ်', 'Pay with KBZPay, WavePay and more')}</p>`;
+          if (INQ) inquiryView(m, open);
         } else {
         m.innerHTML = `<div class="hero"><div class="hero-text"><b>${T('သင့်အတွက် Digital ဝန်ဆောင်မှုများ', 'Digital services made for you')}</b><p>${T('Product ကိုနှိပ်ပြီး Package Plan တွေကြည့်ပါ', 'Tap a product to view its package plans')}</p></div><div class="hero-logos">${[...new Map(allOn.map(p => [p.name, allOn.find(x => x.name === p.name && x.image)?.image])).entries()].map(([n, img], hi, harr) =>
           `<button class="${img ? '' : (art(n).match(/art (\w*)/)[1])}" data-open-card="${esc(n)}" style="--sz:${harr.length<=3?62:harr.length<=5?54:harr.length<=8?46:harr.length<=12?40:34}px" aria-label="${esc(n)}">${img ? `<img src="${esc(img)}" alt="">` : esc(String(n)[0])}</button>`).join('')}</div></div>
@@ -518,7 +581,8 @@ button.danger{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
       $('lang').textContent = T('ENG', 'မြန်မာ');
       drawSheet();
       const total = D.products.reduce((s, p) => s + p.price * (cart[p.id] || 0), 0);
-      $('bar').hidden = tab !== 'shop' || !total;
+      document.body.classList.toggle('inq', INQ && tab === 'shop');
+      $('bar').hidden = INQ || tab !== 'shop' || !total;
       $('buy').textContent = `${T('Order တင်မယ်', 'Place order')} (${total.toLocaleString()} Ks)`;
     }
 
