@@ -213,7 +213,8 @@ button.danger{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
 @media(prefers-reduced-motion:reduce){.hero .hero-logos button{animation:none}}
 .inq .plan-list .price,.inq .add-btn,.inq .pay{display:none}
 .inq-box{display:grid;gap:8px;margin-top:14px}
-.inq-box p{margin:0;font-size:14px;color:var(--mute);line-height:1.7}
+.inq-box p{margin:0;padding:14px 16px;font-size:16px;font-weight:700;line-height:1.9;text-align:center;color:#7c2d12;background:#fff3cd;border:2px solid #f59e0b;border-radius:12px}
+.inq-box p::before{content:'⚠️';display:block;font-size:24px;line-height:1.4}
 .inq-box button{width:100%;padding:13px;display:flex;align-items:center;justify-content:center;gap:10px;color:#fff;border:0}
 .inq-box button[data-inq="tg"]{background:#1c7fbd}
 .inq-box button[data-inq="vb"]{background:#6b5bd2}
@@ -460,7 +461,7 @@ button.danger{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
         if (open && !allOn.some(p => p.name === open)) open = '';
         if (open) {
           const g = on.filter(p => p.name === open && String(p.desc||'').trim()).sort((a,b)=>Number(a.price)-Number(b.price));
-          m.innerHTML = `<div class="detail-head"><button class="back-btn" data-back-shop="1" aria-label="back">←</button>${thumbHTML(open, g, 'thumb-lg')}<div class="meta"><b>${esc(open)}</b><small>${g.length} plan</small></div></div>
+          m.innerHTML = `<div class="detail-head"><button class="back-btn" data-back-shop="1" aria-label="back">←</button>${thumbHTML(open, g, 'thumb-lg')}<div class="meta"><b>${esc(open)}</b><small>${g.length || ((D.summaries||{})[open]||[]).length} plan</small></div></div>
           <h2 style="margin-top:4px">${T('Package Plan ရွေးပါ','Choose a package plan')}</h2>
           <div class="plan-list">${g.map(p=>{const q=cart[p.id]||0;return `<div class="row" style="margin:0"><div><b>${esc(p.desc||p.name)}</b></div><span class="price">${fmt(p.price)} Ks</span>${q?`<button class="alt add-btn" data-removecart="${p.id}">✓ ${T('ခြင်းထဲရှိ · ဖယ်ရန်','In cart · Remove')}</button>`:`<button class="add-btn" data-add="${p.id}">${T('ထည့်မယ်','Add')}</button>`}</div>`}).join('') || `<p class="empty">${T('Plan မရှိသေးပါ။','No plans yet.')}</p>`}</div>
           <p class="pay">${T('KBZPay, WavePay စတဲ့ နည်းလမ်းများနဲ့ ငွေပေးချေနိုင်ပါတယ်', 'Pay with KBZPay, WavePay and more')}</p>`;
@@ -472,7 +473,7 @@ button.danger{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
       <div class="prod-grid">${names.map(n => {
             const g = list.filter(p => p.name === n && String(p.desc||'').trim());
             const shell = allOn.find(p=>p.name===n && !String(p.desc||'').trim());
-            return `<button class="prod-card" data-open-card="${esc(n)}">${thumbHTML(n, g, 'prod-thumb')}<span class="prod-name">${esc(n)}</span><small>${g.length} plan</small><span class="view-plans">${T('Package Plan ကြည့်ရန်','View plans')} →</span></button>`}).join('') || `<p class="empty">${T('ပစ္စည်း မရှိသေးပါ။','No products yet.')}</p>`}</div>
+            return `<button class="prod-card" data-open-card="${esc(n)}">${thumbHTML(n, g, 'prod-thumb')}<span class="prod-name">${esc(n)}</span><small>${g.length || ((D.summaries||{})[n]||[]).length} plan</small><span class="view-plans">${T('Package Plan ကြည့်ရန်','View plans')} →</span></button>`}).join('') || `<p class="empty">${T('ပစ္စည်း မရှိသေးပါ။','No products yet.')}</p>`}</div>
       ${Object.keys(cart).length ? `<h2>${T('ဈေးခြင်း','Your cart')}</h2>` + on.filter(p => cart[p.id]).map(p => `<div class="row"><div>${esc(p.name)}<small>${esc(p.desc)}</small></div><span class="price">${fmt(p.price)} Ks</span><button class="alt sm danger" data-removecart="${p.id}" aria-label="remove">✕</button></div>`).join('') : ''}
       <p class="pay">${T('KBZPay, WavePay စတဲ့ နည်းလမ်းများနဲ့ ငွေပေးချေနိုင်ပါတယ်', 'Pay with KBZPay, WavePay and more')}</p>`;
         }
